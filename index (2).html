@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Chibi Farm Adventure – Misi Menyelamatkan Kerajaan Padi</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌾</text></svg>" />
+  <meta name="description" content="Game Evaluasi Pembelajaran IPAS Terintegrasi Bahasa Indonesia – Kelas IV MI / Fase B. Petualangan RPG 3D menyelamatkan Kristal Kehidupan Padi." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+  <!-- 3D World Canvas -->
+  <canvas id="game-canvas" aria-label="Dunia 3D Kerajaan Padi"></canvas>
+
+  <!-- Soft Pastel Vignette & Sparkle Overlay -->
+  <div id="fx-overlay" class="fx-overlay" aria-hidden="true"></div>
+  <div id="petal-container" class="petal-container" aria-hidden="true"></div>
+
+  <!-- Top Persistent Controls (Audio & Home) -->
+  <div id="top-controls" class="top-controls hidden">
+    <button id="btn-audio-toggle" class="pill-btn icon-pill" title="Musik & Suara" aria-label="Aktifkan atau matikan suara">
+      <span id="audio-icon">🔊</span>
+      <span class="btn-label-sm">Suara</span>
+    </button>
+    <button id="btn-home-quick" class="pill-btn icon-pill" title="Menu Utama" aria-label="Kembali ke Menu Utama">
+      <span>🏠</span>
+      <span class="btn-label-sm">Menu</span>
+    </button>
+  </div>
+
+  <!-- SCREEN 1: OPENING CINEMATIC -->
+  <section id="screen-opening" class="screen active">
+    <div class="opening-top-bar">
+      <div class="scene-badge" id="opening-scene-badge">Adegan 1 • Kerajaan Padi</div>
+      <button id="btn-skip-intro" class="pill-btn skip-btn">Lewati Intro ⏭</button>
+    </div>
+
+    <!-- Cinematic Letterbox Bars -->
+    <div class="letterbox top"></div>
+    <div class="letterbox bottom"></div>
+
+    <!-- Scene 3 Dialogue Box -->
+    <div id="opening-dialogue" class="rpg-dialogue-box hidden">
+      <div class="speaker-tag">
+        <span class="speaker-avatar">🐥</span>
+        <span id="opening-speaker-name">Piko</span>
+      </div>
+      <p id="opening-dialogue-text" class="dialogue-text"></p>
+      <div class="dialogue-hint">✨ Petualangan segera dimulai...</div>
+    </div>
+
+    <!-- Scene 4 Title Reveal -->
+    <div id="opening-title-reveal" class="title-reveal hidden">
+      <div class="title-crest">🌾✨👑✨🌾</div>
+      <h1 class="main-game-title">CHIBI FARM ADVENTURE</h1>
+      <p class="main-game-mission">MISI MENYELAMATKAN KERAJAAN PADI</p>
+      <p class="main-game-subtitle">Game Evaluasi Pembelajaran IPAS Terintegrasi Bahasa Indonesia – Kelas IV MI / Fase B</p>
+    </div>
+  </section>
+
+  <!-- SCREEN 2: START MENU (Scene 5) -->
+  <section id="screen-menu" class="screen hidden">
+    <div class="menu-container">
+      <div class="menu-header-card glass-card">
+        <div class="title-crest">🌸🌾💎🌾🌸</div>
+        <h1 class="menu-title">CHIBI FARM ADVENTURE</h1>
+        <p class="menu-mission">MISI MENYELAMATKAN KERAJAAN PADI</p>
+        <p class="menu-subtitle">Game Evaluasi Pembelajaran IPAS Terintegrasi Bahasa Indonesia – Kelas IV MI / Fase B</p>
+      </div>
+
+      <div class="player-name-box glass-card">
+        <label for="input-player-name" class="name-label">✨ Nama Petualang:</label>
+        <input type="text" id="input-player-name" class="name-input" placeholder="Masukkan namamu..." maxlength="24" value="Petualang Cilik" />
+      </div>
+
+      <div class="menu-buttons">
+        <button id="btn-start-adventure" class="rpg-btn primary-btn pulse-glow">
+          <span class="btn-icon">⚔️</span>
+          <span>MULAI PETUALANGAN</span>
+        </button>
+        <button id="btn-how-to-play" class="rpg-btn secondary-btn">
+          <span class="btn-icon">📖</span>
+          <span>PETUNJUK PERMAINAN</span>
+        </button>
+        <button id="btn-about-game" class="rpg-btn accent-btn">
+          <span class="btn-icon">🌟</span>
+          <span>TENTANG GAME</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: LEVEL SELECTION MAP -->
+  <section id="screen-map" class="screen hidden">
+    <div class="map-layout">
+      <header class="map-header glass-card">
+        <div class="map-title-group">
+          <h2 class="map-heading">🗺️ Peta Petualangan Kerajaan Padi</h2>
+          <p class="map-sub">Pilih wilayah untuk memulai tantangan dan memulihkan Kristal Kehidupan Padi!</p>
+        </div>
+        <div class="map-stats-bar">
+          <div class="stat-pill"><span class="stat-ico">👤</span> <span id="map-player-name">Petualang Cilik</span></div>
+          <div class="stat-pill"><span class="stat-ico">⭐</span> <span id="map-total-stars">0</span> Bintang</div>
+          <div class="stat-pill"><span class="stat-ico">💎</span> <span id="map-total-points">0</span>/100 Poin</div>
+          <div class="stat-pill"><span class="stat-ico">📜</span> <span id="map-total-answered">0</span>/15 Soal</div>
+        </div>
+      </header>
+
+      <div class="map-world-nodes" id="map-nodes-container">
+        <!-- Populated dynamically by game.js -->
+      </div>
+
+      <div class="map-footer-actions">
+        <button id="btn-enter-boss" class="rpg-btn boss-btn hidden">
+          <span>💎✨ MENUJU ISTANA KRISTAL (FINAL BOSS) ✨💎</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 4: QUIZ GAMEPLAY -->
+  <section id="screen-quiz" class="screen hidden">
+    <div class="quiz-layout">
+      <!-- Top RPG HUD -->
+      <header class="quiz-hud glass-card">
+        <div class="hud-left">
+          <button id="btn-back-to-map" class="pill-btn small-pill" title="Kembali ke Peta">🗺️ Peta</button>
+          <div class="level-tag" id="quiz-level-tag">Level 1 • Desa Tanaman Padi</div>
+        </div>
+        <div class="hud-stats">
+          <div class="hud-chip" title="Progres Soal">📝 <span id="hud-progress">Soal 1 dari 15</span></div>
+          <div class="hud-chip" title="Jawaban Benar">✅ <span id="hud-correct">0</span></div>
+          <div class="hud-chip" title="Jawaban Salah">❌ <span id="hud-wrong">0</span></div>
+          <div class="hud-chip points-chip" title="Total Poin">💎 <span id="hud-points">0</span></div>
+          <div class="hud-chip stars-chip" title="Perolehan Bintang">⭐ <span id="hud-stars">0</span></div>
+        </div>
+      </header>
+
+      <!-- Companion & Hana Banner -->
+      <div class="quiz-stage-row">
+        <div class="companion-bubble glass-card" id="companion-bubble">
+          <div class="companion-avatar" id="companion-avatar">🐥</div>
+          <div class="companion-info">
+            <div class="companion-name" id="companion-name">Piko &amp; Chibi Hana</div>
+            <div class="companion-msg" id="companion-msg">Ayo baca soal dengan teliti ya!</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Question Card -->
+      <main class="quiz-card glass-card">
+        <div class="question-meta">
+          <span class="q-topic-badge" id="q-topic-badge">SOAL 1 – TANAMAN PADI</span>
+          <span class="q-weight-badge" id="q-weight-badge">Bobot: 7 Poin</span>
+        </div>
+
+        <h3 class="question-text" id="question-text">Memuat soal...</h3>
+
+        <div class="options-grid" id="options-grid">
+          <!-- Buttons A, B, C, D injected here -->
+        </div>
+
+        <!-- Feedback & Explanation Box -->
+        <div id="feedback-box" class="feedback-box hidden">
+          <div class="feedback-header">
+            <span id="feedback-emoji" class="feedback-emoji">🌟</span>
+            <span id="feedback-title" class="feedback-title">Hebat! Jawabanmu benar!</span>
+          </div>
+          <p id="feedback-explanation" class="feedback-explanation"></p>
+          <div class="feedback-actions">
+            <button id="btn-next-question" class="rpg-btn primary-btn">
+              <span>LANJUTKAN PETUALANGAN ➜</span>
+            </button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <!-- SCREEN 5: FINAL BOSS – THE DARKNESS OF WASTE -->
+  <section id="screen-boss" class="screen hidden">
+    <div class="boss-overlay">
+      <div class="boss-card glass-card">
+        <div class="boss-badge" id="boss-badge">⚔️ TAHAP AKHIR • THE DARKNESS OF WASTE</div>
+        <h2 class="boss-title" id="boss-title">Istana Kristal Kehidupan Padi</h2>
+        <div class="boss-dialogue" id="boss-dialogue">
+          <span class="boss-speaker">🧚‍♀️ Putri Padi:</span>
+          <p id="boss-dialogue-text">
+            "Selamat datang, Chibi Hana! Kamu telah menyelesaikan 15 tantangan dengan gagah berani. Sekarang, satukan energi pengetahuanmu untuk mengusir kabut pemborosan dan memulihkan Kristal Kehidupan Padi!"
+          </p>
+        </div>
+
+        <div id="boss-action-area" class="boss-action-area">
+          <button id="btn-restore-crystal" class="rpg-btn primary-btn pulse-glow">
+            <span>💎✨ PULIHKAN KRISTAL KEHIDUPAN PADI! ✨💎</span>
+          </button>
+        </div>
+
+        <div id="boss-victory-area" class="boss-victory-area hidden">
+          <div class="victory-banner">🎉 SELAMAT! KAMU BERHASIL MENYELAMATKAN KERAJAAN PADI! 🎉</div>
+          <p class="victory-sub">Kristal Kehidupan Padi kembali bersinar terang! Sawah, desa, dan seluruh penduduk Kerajaan Padi kini hidup makmur dan bahagia.</p>
+          <button id="btn-view-results" class="rpg-btn secondary-btn">
+            <span>🏆 LIHAT HASIL EVALUASI</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 6: EVALUATION RESULTS -->
+  <section id="screen-results" class="screen hidden">
+    <div class="results-container glass-card">
+      <div class="results-header">
+        <div class="results-stars" id="results-stars">⭐⭐⭐</div>
+        <h2 class="results-title">HASIL EVALUASI PETUALANGAN</h2>
+        <p class="results-player">Petualang: <strong id="res-player-name">Petualang Cilik</strong></p>
+      </div>
+
+      <div class="score-hero">
+        <div class="score-circle">
+          <span class="score-number" id="res-score">100</span>
+          <span class="score-max">/ 100</span>
+        </div>
+        <div class="achievement-badge" id="res-category">Pahlawan Kerajaan Padi</div>
+        <p class="motivation-text" id="res-motivation">LUAR BIASA! Kamu adalah Pahlawan Kerajaan Padi!</p>
+      </div>
+
+      <div class="results-stats-grid">
+        <div class="res-stat-box">
+          <span class="res-stat-val" id="res-answered">15</span>
+          <span class="res-stat-lbl">Total Dijawab</span>
+        </div>
+        <div class="res-stat-box correct-box">
+          <span class="res-stat-val" id="res-correct">15</span>
+          <span class="res-stat-lbl">Jawaban Benar</span>
+        </div>
+        <div class="res-stat-box wrong-box">
+          <span class="res-stat-val" id="res-wrong">0</span>
+          <span class="res-stat-lbl">Jawaban Salah</span>
+        </div>
+        <div class="res-stat-box star-box">
+          <span class="res-stat-val" id="res-star-count">3</span>
+          <span class="res-stat-lbl">Bintang Diperoleh</span>
+        </div>
+      </div>
+
+      <div class="results-actions">
+        <button id="btn-replay-game" class="rpg-btn primary-btn">
+          <span>🔄 ULANGI PERMAINAN</span>
+        </button>
+        <button id="btn-review-answers" class="rpg-btn secondary-btn">
+          <span>📚 LIHAT PEMBAHASAN</span>
+        </button>
+        <button id="btn-back-main-menu" class="rpg-btn accent-btn">
+          <span>🏠 KEMBALI KE MENU UTAMA</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODAL: PETUNJUK PERMAINAN -->
+  <div id="modal-howto" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="howto-title">
+    <div class="modal-card glass-card">
+      <button class="modal-close" data-close="modal-howto" aria-label="Tutup">✖</button>
+      <h2 id="howto-title" class="modal-title">📖 Petunjuk Permainan</h2>
+      <div class="modal-body">
+        <ol class="howto-list">
+          <li><strong>Masukkan Namamu:</strong> Tulis nama petualangmu di menu utama.</li>
+          <li><strong>Jelajahi 5 Wilayah:</strong> Selesaikan Level 1 hingga Level 5 secara berurutan di Peta Kerajaan Padi.</li>
+          <li><strong>Jawab 15 Tantangan:</strong> Setiap level memiliki 3 soal pilihan ganda (A, B, C, D) tentang perjalanan padi hingga menjadi nasi.</li>
+          <li><strong>Kumpulkan Poin &amp; Bintang:</strong>
+            <ul>
+              <li>Soal 1–10 bernilai <strong>7 poin</strong> per jawaban benar.</li>
+              <li>Soal 11–15 bernilai <strong>6 poin</strong> per jawaban benar.</li>
+              <li>Total skor maksimal adalah <strong>100 poin</strong>.</li>
+            </ul>
+          </li>
+          <li><strong>Raih Bintang Kemenangan:</strong>
+            <ul>
+              <li>⭐ 1 Bintang: Skor 60–74</li>
+              <li>⭐⭐ 2 Bintang: Skor 75–89</li>
+              <li>⭐⭐⭐ 3 Bintang: Skor 90–100</li>
+            </ul>
+          </li>
+          <li><strong>Pulihkan Kristal:</strong> Selesaikan semua level untuk menghadapi tahap akhir bersama Putri Padi!</li>
+        </ol>
+      </div>
+      <button class="rpg-btn primary-btn modal-ok" data-close="modal-howto">Mengerti! ✨</button>
+    </div>
+  </div>
+
+  <!-- MODAL: TENTANG GAME -->
+  <div id="modal-about" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="about-title">
+    <div class="modal-card glass-card">
+      <button class="modal-close" data-close="modal-about" aria-label="Tutup">✖</button>
+      <h2 id="about-title" class="modal-title">🌟 Tentang Game</h2>
+      <div class="modal-body">
+        <p><strong>CHIBI FARM ADVENTURE: Misi Menyelamatkan Kerajaan Padi</strong> adalah game edukatif interaktif bergenre <em>RPG Adventure Quiz</em> dengan dunia 3D bergaya anime pastel yang ceria.</p>
+        <p><strong>Mata Pelajaran:</strong> IPAS Terintegrasi Bahasa Indonesia – Kelas IV MI / Fase B.</p>
+        <p><strong>Materi Pembelajaran:</strong></p>
+        <ul class="howto-list">
+          <li>Mengenal tanaman padi, bagian-bagiannya, dan hasil panen.</li>
+          <li>Memahami proses pengolahan gabah menjadi beras hingga dimasak menjadi nasi.</li>
+          <li>Menghargai peran petani serta membiasakan sikap tidak membuang-buang makanan.</li>
+        </ul>
+        <p><strong>Karakter Kerajaan Padi:</strong> Chibi Hana, Piko si Anak Ayam, Kakek Tani, dan Putri Padi.</p>
+      </div>
+      <button class="rpg-btn primary-btn modal-ok" data-close="modal-about">Tutup 🌸</button>
+    </div>
+  </div>
+
+  <!-- MODAL: PEMBAHASAN LENGKAP -->
+  <div id="modal-review" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="review-title">
+    <div class="modal-card glass-card modal-wide">
+      <button class="modal-close" data-close="modal-review" aria-label="Tutup">✖</button>
+      <h2 id="review-title" class="modal-title">📚 Pembahasan Soal Evaluasi (1–15)</h2>
+      <div id="review-list" class="modal-body review-list">
+        <!-- Populated dynamically -->
+      </div>
+      <button class="rpg-btn primary-btn modal-ok" data-close="modal-review">Tutup Pembahasan ✨</button>
+    </div>
+  </div>
+
+  <!-- Level Transition Curtain -->
+  <div id="rpg-transition" class="rpg-transition hidden" aria-hidden="true">
+    <div class="transition-content">
+      <div class="transition-icon" id="transition-icon">🌾</div>
+      <div class="transition-text" id="transition-text">Memasuki Wilayah...</div>
+    </div>
+  </div>
+
+  <script src="questions.js"></script>
+  <script src="audio.js"></script>
+  <script src="world3d.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
